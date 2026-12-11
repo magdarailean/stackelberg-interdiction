@@ -2,6 +2,8 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from statistics import mean
+from functools import lru_cache
+from threading import Lock
 from time import perf_counter
 from urllib.parse import urlparse
 import json
@@ -18,6 +20,86 @@ UI = ROOT / "ui"
 HOST, PORT = "127.0.0.1", int(os.environ.get("FRONTIER_PORT", "8765"))
 ROWS, COLUMNS, SLOTS, DEFAULT_BUDGET = 6, 8, 6, 4
 CAPACITY_FACTOR = 0.3
+CORRIDOR_LOCK = Lock()
+
+
+@lru_cache(maxsize=1)
+def corridor_component():
+    from checkpoints.scale_real import load_component
+    cfg = json.loads((ROOT / "data/real_scale.json").read_text(encoding="utf-8"))
+    graph, _ = load_component(ROOT / "data/corridor", cfg["capacity"])
+    return graph
+
+
+def run_corridor(data):
+    """Run one aggregate scenario on real road adjacency with declared assumptions."""
+    from checkpoints.scale_real import one_seed
+    budget, size, seed = data.get("budget", 2), data.get("edges", 10000), data.get("seed", 42)
+    seconds = data.get("time_limit", 5)
+    if (type(budget) is not int or budget not in (2, 4)
+            or type(size) is not int or size not in (10000, 50000)
+            or type(seed) is not int or not 0 <= seed <= 1000000
+            or type(seconds) not in (int, float) or not 0.2 <= seconds <= 30):
+        raise ValueError("Choose a listed budget and road size, a seed from 0 to 1,000,000, and a solver limit from 0.2 to 30 seconds.")
+    cfg = json.loads((ROOT / "data/real_scale.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "data/research.json").read_text(encoding="utf-8"))
+    with CORRIDOR_LOCK:
+        graph = corridor_component()
+        result = one_seed(graph, cfg, ledger, size, seed, [budget], seconds)
+    row = result["budgets"][budget]
+    return {
+        "component_edges": graph.number_of_edges(),
+        "detailed_edges": result["detailed_edges"],
+        "reduced_edges": result["reduced_edges"],
+        "candidate_count": result["candidates"],
+        "budget_hours": budget,
+        "seed": seed,
+        "status": row["status"],
+        "solve_seconds": row["milp_seconds"],
+        "absolute_gap": row["gap"],
+        "nominal_gain_over_greedy": row["nominal"],
+        "shifted_gain_over_greedy": row["shifted"],
+        "max_relative_reduction_error": row["error"],
+        "assumptions": "OSM road adjacency; class-default synthetic capacities, simulated supply and demand, topology-derived terminals and candidates, assumed checkpoint processing and detection.",
+    }
+
+
+def benchmark_summary(report):
+    observed = report["observed_border_stats"]
+    annual = observed["moldova_customs_four_crossing_traffic"]
+    weekly = observed["moldova_customs_weekly_traffic"]
+    recent = observed["moldova_romania_border_truck_throughput_2026"]
+    return {
+        "component_edges": report["component"]["edges"],
+        "time_requirement_basis": report["time_requirement_basis"],
+        "data_status": report["data_status"],
+        "runs": [{
+            "budget_hours": row["budget_hours"],
+            "seeds": row["seeds"],
+            "detailed_edges_mean": row["detailed_edges_mean"],
+            "milp_seconds_mean": row["milp_seconds_mean"],
+            "max_absolute_gap": row["max_absolute_gap"],
+            "gain_over_greedy": row["nominal"]["gain_ci95"][0],
+            "time_requirement_seconds": row["time_requirement_seconds"],
+            "time_requirement_verdict": row["time_requirement_verdict"],
+            "optimal_solves": row["statuses"].get("optimal", 0),
+        } for row in report["runs"]],
+        "observations": [
+            {"label": "Moldova border vehicle crossings · Jan–Jun 2025",
+             "value": observed["vehicle_crossings_all_moldova_borders"],
+             "source_url": observed["source_url"]},
+            {"label": "Vehicle crossings across four posts · 2022",
+             "value": sum(annual["annual_totals"]["2022"].values()),
+             "source_url": annual["source_url"]},
+            {"label": "Moldova customs vehicle crossings · 30 Mar–5 Apr 2026",
+             "value": weekly["all_moldova_customs_posts"],
+             "source_url": weekly["source_url"]},
+            {"label": "Trucks processed at Moldova–Romania border · 24 hours in Nov 2026",
+             "value": recent["processed_trucks"],
+             "source_url": recent["source_url"]},
+        ],
+        "caveats": report["caveats"],
+    }
 
 
 def get_sites():
@@ -193,6 +275,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.json({"rows": ROWS, "columns": COLUMNS, "slots": SLOTS,
                               "budget": DEFAULT_BUDGET,
                               "sites": site_data(get_sites())})
+        if path == "/api/benchmark":
+            try:
+                report = json.loads((ROOT / "real_scale_results.json").read_text(encoding="utf-8"))
+                return self.json(benchmark_summary(report))
+            except (OSError, ValueError, KeyError, TypeError):
+                return self.json({"error": "Benchmark results are unavailable. Run the corridor scaling harness."}, 503)
         assets = {
             "/": ("index.html", "text/html; charset=utf-8"),
             "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -207,7 +295,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply((UI / name).read_bytes(), mime)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/simulate":
+        path = urlparse(self.path).path
+        if path not in ("/api/simulate", "/api/corridor-run"):
             return self.json({"error": "Unknown API route."}, 404)
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -216,7 +305,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(size).decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("The request must contain a JSON object.")
-            self.json(simulate(payload))
+            self.json(run_corridor(payload) if path == "/api/corridor-run" else simulate(payload))
         except (ValueError, TypeError, KeyError, OverflowError) as error:
             self.json({"error": str(error)}, 400)
         except Exception as error:

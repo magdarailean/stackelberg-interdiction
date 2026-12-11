@@ -90,6 +90,10 @@ Edit `data/fixture.json` for class parameters, zone references, draw ranges, shi
 
 ## Browser strategy game
 
+The homepage displays the saved aggregate corridor scaling report and sourced traffic totals. It also has **Run Road Scenario**, which loads and verifies `data/corridor` and fits the interception optimizer on a sampled 10,000- or 50,000-edge portion of the real OSM road graph. The first live run can take about a minute to load the snapshot; later runs reuse it in memory. The live result contains aggregate performance only, with no site IDs or coordinates. Road capacities, origin–destination flow, terminals, candidate eligibility, processing and detection remain assumed or topology-derived; published crossing totals are context, not solver inputs. It is a topology-based scenario, not a verified placement plan. **Run Fictional Plan** remains the separate synthetic game below it.
+
+The road GraphML snapshot is stored with Git LFS, so pull LFS files after cloning to run the road scenario. The source PBF extracts in `data/osm-input` are local inputs and are not part of this commit.
+
 The local browser interface uses the same time-indexed `checkpoints` model as the command-line experiments. It compares a manual one-hour-per-site plan with greedy, centrality, random, MILP, and a clearly labeled unattainable test-set oracle. Every policy uses the same candidate edges, one-crew limit, planning horizon, checkpoint-hour budget, and scenario samples. The interface reports modeled delivered flow; it does not represent seizures or real traffic.
 
 The game map shows Romania, Moldova, Odesa, and the Black Sea for orientation. Candidate markers and the directed grid used by the optimizer are fictional and synthetic; the map does not supply road or border data.

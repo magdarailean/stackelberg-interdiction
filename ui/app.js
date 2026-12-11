@@ -16,6 +16,52 @@ function current(){return MISSIONS[S.mission]||null}
 function save(){try{localStorage.setItem(STORE,JSON.stringify({mission:S.mission,history:S.history,chosen:[...S.chosen],schedule:S.schedule,budget:S.budget,baseSeed:S.baseSeed,result:S.result}))}catch{}}
 function load(){try{const d=JSON.parse(localStorage.getItem(STORE)||"{}");S.mission=clamp(+d.mission||0,0,MISSIONS.length);S.history=d.history||{};S.chosen=new Set(d.chosen||[]);S.schedule=Array.isArray(d.schedule)?d.schedule:null;S.budget=+d.budget||0;S.baseSeed=+d.baseSeed||42;S.result=d.result||null}catch{}}
 function fmt(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}
+async function loadBenchmark(){
+ const status=$("#benchmark-status");
+ try{
+  const response=await fetch("/api/benchmark"),data=await response.json();
+  if(!response.ok)throw Error(data.error||"Benchmark results are unavailable.");
+  const integer=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:0});
+  $("#benchmark-context").textContent=integer(data.component_edges)+" edges in the loaded road component · "+data.data_status.topology+" · capacities "+data.data_status.capacities+" · flows "+data.data_status.flows+".";
+  const rows=$("#benchmark-rows");rows.replaceChildren();
+  for(const run of data.runs){
+   const values=[run.budget_hours+" hours",run.optimal_solves+" / "+run.seeds+" optimal",integer(run.detailed_edges_mean),Number(run.milp_seconds_mean).toFixed(3)+" s",Number(run.max_absolute_gap).toFixed(3),Number(run.gain_over_greedy).toFixed(3),run.time_requirement_verdict];
+   const tr=document.createElement("tr");for(const value of values){const td=document.createElement("td");td.textContent=value;tr.append(td)}rows.append(tr)
+  }
+  $("#benchmark-basis").textContent="Time limit: "+data.runs[0]?.time_requirement_seconds+" seconds per solve. "+data.time_requirement_basis+". Gain is for nominal held-out scenarios; zero means a tie with greedy.";
+  const observations=$("#benchmark-observations");observations.replaceChildren();
+  for(const item of data.observations){const li=document.createElement("li"),label=document.createElement("span"),value=document.createElement("strong"),source=document.createElement("a");label.textContent=item.label;value.textContent=integer(item.value);source.textContent="Source";source.href=item.source_url;source.target="_blank";source.rel="noopener noreferrer";li.append(label,value,source);observations.append(li)}
+  $("#benchmark-caveat").textContent=data.caveats.join(" ");
+  status.textContent="RESULTS AVAILABLE";$("#benchmark-data").hidden=false;
+ }catch(error){status.textContent="Results unavailable";$("#benchmark-data").hidden=true;$("#benchmark-context").textContent=error.message}
+}
+async function runCorridor(event){
+ event.preventDefault();
+ const button=$("#corridor-submit"),status=$("#corridor-run-status"),result=$("#corridor-run-result");
+ if(!event.currentTarget.reportValidity())return;
+ button.disabled=true;result.hidden=true;status.className="";
+ status.textContent="Loading the verified road snapshot and solving the scenario… The first run may take about a minute.";
+ try{
+  const response=await fetch("/api/corridor-run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({edges:Number($("#corridor-edges").value),budget:Number($("#corridor-budget").value),seed:Number($("#corridor-seed").value),time_limit:Number($("#corridor-time").value)})});
+  const data=await response.json();if(!response.ok)throw Error(data.error||"Road scenario failed.");
+  const integer=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:0});
+  const number=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
+  result.replaceChildren();
+  const heading=document.createElement("h4");heading.textContent="Road scenario result";result.append(heading);
+  const facts=[
+   ["Road edges evaluated",integer(data.detailed_edges)+" of "+integer(data.component_edges)],
+   ["Reduced model edges",integer(data.reduced_edges)],
+   ["Derived candidates",integer(data.candidate_count)],
+   ["Solver",data.status+" · "+number(data.solve_seconds)+" s · gap "+number(data.absolute_gap)],
+   ["Modeled nominal gain vs greedy",number(data.nominal_gain_over_greedy)],
+   ["Modeled shifted gain vs greedy",number(data.shifted_gain_over_greedy)],
+   ["Maximum reduction error",number(100*data.max_relative_reduction_error)+"%"]];
+  const list=document.createElement("dl");for(const[label,value]of facts){const pair=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;pair.append(dt,dd);list.append(pair)}result.append(list);
+  const note=document.createElement("p");note.textContent="A gain of 0 means this optimizer tied greedy on the simulated scenarios; it does not mean a measured traffic effect of 0. “Optimal” describes the model solve, not a verified checkpoint placement. "+data.assumptions+" Published crossing counts below were not solver inputs.";result.append(note);
+  result.hidden=false;status.textContent="Live road-topology run complete for seed "+data.seed+" and "+data.budget_hours+" checkpoint-hours.";
+ }catch(error){status.className="error";status.textContent=error.message+" Try the 10,000-edge setting or restart the local server."}
+ finally{button.disabled=false}
+}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(S.timer);S.timer=setTimeout(()=>t.classList.remove("show"),2400)}
 function renderMap(){
  const layer=$("#map-layers");layer.replaceChildren();
@@ -62,8 +108,8 @@ function renderCampaign(){
   $("#turn-heading").textContent="FINAL SUMMARY";
   $("#run-button").disabled=true;$("#continue-button").textContent="NEW CAMPAIGN";$("#continue-button").hidden=false;$("#continue-button").onclick=newCampaign
  }else{
-  const titles=["Secure the corridor.","Train on more scenarios.","Work with limited resources.","Adapt to a changing network.","Complete the evaluation."];
-  $("#mission-title").textContent=titles[S.mission];$("#mission-brief").textContent=m.brief;
+   const titles=["Run a road-topology scenario.","Train on more scenarios.","Work with limited resources.","Adapt to a changing network.","Complete the evaluation."];
+   $("#mission-title").textContent=titles[S.mission];$("#mission-brief").textContent=S.mission===0?"Fit a live model on real OSM road adjacency with declared planning assumptions. The game below remains fictional.":m.brief;
   $("#turn-heading").textContent="TURN "+String(S.mission+1).padStart(2,"0")+" · "+m.title;
   $("#run-button").disabled=!S.ready||S.busy;$("#continue-button").onclick=advance
  }
@@ -92,7 +138,7 @@ async function run(){
  const payload={selected_ids:[...S.chosen],schedule:S.schedule,budget:S.budget,seed:(parseInt($("#seed-input").value,10)||42)+S.mission*997,train_count:+$("#train-input").value,test_count:+$("#test-input").value,time_limit:+$("#time-input").value};
  try{const r=await fetch("/api/simulate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw Error(d.error||"The simulation failed.");showResults(d);st.className="status success";st.textContent="Plan evaluated. Flow reduction measures modeled delivery prevented.";$("#results-heading").focus({preventScroll:true});$("#results-section").scrollIntoView({behavior:scrollBehavior(),block:"start"})}
  catch(e){st.className="status error";st.textContent=e.message;toast(e.message)}
- finally{S.busy=false;b.disabled=!S.ready||!current();b.querySelector("span").textContent="RUN PLAN AGAIN"}
+  finally{S.busy=false;b.disabled=!S.ready||!current();b.querySelector("span").textContent="RUN FICTIONAL PLAN AGAIN"}
 }
 function scrollBehavior(){return matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}
 function advance(){if(!S.result)return;S.schedule=null;if(S.mission>=MISSIONS.length-1){S.mission=MISSIONS.length;S.chosen.clear();S.schedule=null;S.result=null}
@@ -101,6 +147,7 @@ function advance(){if(!S.result)return;S.schedule=null;if(S.mission>=MISSIONS.le
 }
 function newCampaign(){if(!confirm("Start a new campaign? Your current campaign results will be cleared from this browser."))return;localStorage.removeItem(STORE);S.mission=0;S.history={};S.chosen.clear();S.schedule=null;S.result=null;S.baseSeed=42;S.budget=MISSIONS[0].budget;$("#seed-input").value=42;renderCampaign();renderMap();renderChosen();$("#run-status").textContent="New campaign. Choose candidate sites on the map."}
 function initEvents(){
+ $("#corridor-form").addEventListener("submit",runCorridor);
  $("#network-map").addEventListener("click",e=>{const g=e.target.closest("[data-site-id]");if(g)toggle(g.dataset.siteId)});
  $("#budget-slider").addEventListener("input",e=>setBudget(e.target.value));$("#budget-input").addEventListener("change",e=>setBudget(e.target.value));
  $("#run-button").onclick=run;$("#reset-button").onclick=()=>{S.chosen.clear();S.schedule=null;renderMap();renderChosen();save();$("#selection-warning").textContent="";$("#run-status").textContent="Plan cleared."};
@@ -108,7 +155,7 @@ function initEvents(){
  $("#continue-button").onclick=advance;$("#new-campaign").onclick=newCampaign
 }
 async function init(){
- load();S.budget=current()?.budget||S.budget||4;initEvents();renderCampaign();
+ load();S.budget=current()?.budget||S.budget||4;initEvents();renderCampaign();loadBenchmark();
  try{const r=await fetch("/api/config"),d=await r.json();if(!r.ok)throw Error(d.error||"The simulator is not responding.");S.sites=d.sites;S.ready=true;mountSiteOptions();S.budget=current()?.budget||d.budget;S.chosen=new Set([...S.chosen].filter(id=>S.sites.some(s=>s.id===id)));if(S.schedule&&!S.schedule.every(x=>Array.isArray(x)&&S.sites.some(s=>s.id===x[1])))S.schedule=null;if(used()>S.budget){S.schedule=null;S.chosen.clear()}renderCampaign();renderMap();renderChosen();$("#run-status").className="status success";$("#run-status").textContent="Simulator connected · synthetic flow scenarios by time slot."}
  catch(e){$("#run-status").className="status error";$("#run-status").textContent="Could not connect to the simulator: "+e.message}
 }

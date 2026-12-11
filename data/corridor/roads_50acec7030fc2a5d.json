@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source": "Geofabrik country PBF extracts",
+  "input_sha256": {
+    "romania-latest.osm.pbf": "076ef6521f4456def989af053ec3d94349d88d0b10d3279d6d8745d109107e56",
+    "moldova-latest.osm.pbf": "87f210fd742d035ad4ad980f217f462fdfe7433778a694ebe613493d1f44d35b",
+    "ukraine-latest.osm.pbf": "a2229cbec7bada02453e384133cedaa77c0a390b3cd02aebc81560ccf9ff14e8"
+  },
+  "bbox_west_south_east_north": [
+    25.5,
+    45.0,
+    31.5,
+    48.6
+  ],
+  "data_snapshot_utc": "2026-11-26T23:58:37.045461+00:00",
+  "nodes": 904605,
+  "directed_edges": 1754583,
+  "graphml": "roads_50acec7030fc2a5d.graphml",
+  "graphml_sha256": "ad6ab3409e708aaba4d929f1ff2e71d9b3056feb16bd736e91f96fc15cba2a64",
+  "class_defaults_kmh": {
+    "motorway": 95,
+    "trunk": 75,
+    "primary": 60,
+    "secondary": 45,
+    "tertiary": 35
+  },
+  "candidate_sites": "hypothetical; added by the experiment configuration",
+  "crossing_status": "unverified; OSM geometry does not establish legal/operational access",
+  "capacities": "synthetic; not derived from OSM geometry",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "license_url": "https://www.openstreetmap.org/copyright"
+}

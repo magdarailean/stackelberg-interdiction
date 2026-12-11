@@ -1,0 +1,76 @@
+{
+  "moldova_road_monitoring": {
+    "source_url": "https://harta.asd.md/",
+    "published_content": "Road traffic monitoring layer",
+    "coverage_limit": "No corridor edge values or matching period extracted",
+    "used_as_solver_input": false
+  },
+  "romania_road_links_gis": {
+    "source_url": "https://gis.cestrin.ro/inspire/rest/services/TN_Roads_Download/MapServer/5",
+    "published_content": "Romanian road-link geometry with identifiers, direction and length fields",
+    "coverage_limit": "Romania only; the listed layer fields do not include measured traffic or capacity, and no join to this OSM graph is verified",
+    "used_as_solver_input": false
+  },
+  "ukraine_road_counts": {
+    "source_url": "https://restoration.gov.ua/documents/zvit-pro-aktualnyj-stan-pasportyzacziyi-avtomobilnyh-dorig-zagalnogo-korystuvannya-derzhavnogo-znachennya-ta-shtuchnyh-sporud-na-nyh/",
+    "published_date": "2026-01-14",
+    "published_content": "Traffic-intensity report for four selected roads",
+    "coverage_limit": "Not a verified corridor-wide edge dataset",
+    "used_as_solver_input": false
+  },
+  "ukraine_m15_corridor_study": {
+    "source_url": "https://restoration.gov.ua/en/blog/upgrades-to-the-m-15-odesa-reni-highway-the-agency-for-restoration-begins-a-new-phase-of-preparations-for-the-infrastructure-project/",
+    "published_content": "Traffic and demand analysis completed for the Odesa-Reni corridor",
+    "coverage_limit": "Underlying origin-destination observations not provided on this page",
+    "used_as_solver_input": false
+  },
+  "ukraine_published_crossing_capacities": {
+    "source_url": "https://restoration.gov.ua/en/projects/border-crossing-points/",
+    "published_content": "Vehicle capacity and lane counts for nine listed Odesa-region crossings",
+    "published_vehicle_capacity_range": [50, 3700],
+    "time_unit": "not stated on source page",
+    "coverage_limit": "Includes construction and repair sites; not road-edge or per-crew inspection rates",
+    "used_as_solver_input": false
+  },
+  "active_crossing_register": {
+    "source_url": "https://border.gov.md/index.php/ro/punctele-de-trecere",
+    "published_content": "Official active-crossing register and crossing types",
+    "coverage_limit": "No verified match to topology-derived candidates or origin-destination flows",
+    "used_as_solver_input": false
+  },
+  "aggregate_frontex_staffing": {
+    "source_url": "https://border.gov.md/files/2025-08/NI%20activitate%20IGPF%20pentru%20anul%202025%20%281%29.pdf",
+    "period": "first half of 2025 report",
+    "deployed_since_operational_year_start": 129,
+    "moldova_ukraine_segment": 92,
+    "moldova_romania_segment": 31,
+    "air_segment": 6,
+    "coverage_limit": "Frontex subset at segment level; no site shifts or available crew-hours",
+    "used_as_solver_input": false
+  },
+  "road_capacity_standard": {
+    "source_url": "https://www.asd.md/wp-content/uploads/2021/02/CP_D.02.10-2016-Recomandari_siguranta-rutiera.pdf",
+    "published_content": "Method for calculating road capacity from lane and road conditions",
+    "coverage_limit": "Normative method, not measured capacities for modeled edges",
+    "used_as_solver_input": false
+  },
+  "crossing_wait_change": {
+    "source_url": "https://transport.ec.europa.eu/ukraine/eu-ukraine-solidarity-lanes/behind-scenes-solidarity-lanes-speeding-border-controls_en",
+    "published_content": "Reported decline in lorry waiting time after border improvements",
+    "coverage_limit": "Not an isolated estimate of the model's checkpoint effect on flow",
+    "used_as_solver_input": false
+  },
+  "osm_join_lead": {
+    "source_url": "https://docs.tomtom.com/historical-traffic-volumes/documentation/map-content-portal/aadt",
+    "market_coverage_url": "https://docs.tomtom.com/historical-traffic-volumes/documentation/aadt/market-coverage",
+    "published_content": "Commercial road-traffic product documents an OSM Way ID join field and AADT values",
+    "coverage_limit": "Published 2024-2025 AADT market list excludes Romania, Moldova and Ukraine; no corridor data or verified graph join, and AADT is traffic, not capacity",
+    "used_as_solver_input": false
+  },
+  "detection_measurement_limit": {
+    "source_url": "https://sherloc.unodc.org/cld/en/bibliography/2020/global_study_on_firearms_trafficking_2020.html",
+    "published_content": "UNODC study analyzes firearm seizures and trafficking; seizure counts alone do not establish total illicit flow",
+    "coverage_limit": "No corridor detection probability or checkpoint effect",
+    "used_as_solver_input": false
+  }
+}
