@@ -1,0 +1,15 @@
+{
+  "capacity": {"motorway": 4000, "trunk": 3000, "primary": 1800},
+  "capacity_status": "synthetic",
+  "flow_status": "simulated",
+  "terminals": 3,
+  "candidates": 12,
+  "train_days": 3,
+  "test_days": 4,
+  "supply_range": [0.9, 1.1],
+  "shift_scale": 1.25,
+  "processing_fraction": 0.3,
+  "detection_probability": 0.6,
+  "budgets": [2, 4],
+  "max_edges_retries": 6
+}

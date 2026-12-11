@@ -1,0 +1,294 @@
+{
+  "snapshot": {
+    "snapshot_nodes": 904605,
+    "snapshot_edges": 1754583,
+    "edges_seen": 1754583,
+    "class_filtered_edges": 406260,
+    "filtered_nodes": 222924,
+    "filtered_edges": 406260
+  },
+  "component": {
+    "nodes": 209121,
+    "edges": 383750
+  },
+  "load_seconds": 44.938789000036195,
+  "peak_memory_mib": null,
+  "runs": [
+    {
+      "size_target": 10000,
+      "budget_hours": 2,
+      "seeds": 3,
+      "detailed_edges_mean": 14596.333333333334,
+      "reduced_edges_mean": 371.6666666666667,
+      "candidates": 12,
+      "max_relative_reduction_error": 0.0,
+      "milp_seconds_mean": 0.16099633330789706,
+      "greedy_seconds_mean": 0.4124710999118785,
+      "max_absolute_gap": 0.0,
+      "statuses": {
+        "optimal": 3
+      },
+      "time_requirement_seconds": 5.0,
+      "eligible_10k_edges": 3,
+      "time_requirement_verdict": "Pass",
+      "nominal": {
+        "gain_ci95": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "shifted": {
+        "gain_ci95": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      }
+    },
+    {
+      "size_target": 10000,
+      "budget_hours": 4,
+      "seeds": 3,
+      "detailed_edges_mean": 14596.333333333334,
+      "reduced_edges_mean": 371.6666666666667,
+      "candidates": 12,
+      "max_relative_reduction_error": 0.0,
+      "milp_seconds_mean": 0.7066738999759158,
+      "greedy_seconds_mean": 0.35598086666626233,
+      "max_absolute_gap": 0.0,
+      "statuses": {
+        "optimal": 3
+      },
+      "time_requirement_seconds": 5.0,
+      "eligible_10k_edges": 3,
+      "time_requirement_verdict": "Pass",
+      "nominal": {
+        "gain_ci95": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "shifted": {
+        "gain_ci95": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      }
+    }
+  ],
+  "time_requirement_basis": "Self-imposed benchmark; not verified from the brief",
+  "data_status": {
+    "topology": "real OSM road graph",
+    "capacities": "synthetic",
+    "flows": "simulated",
+    "terminals": "topology-derived",
+    "candidate_sites": "topology-derived"
+  },
+  "observed_border_stats": {
+    "source": "Moldova General Inspectorate of Border Police, first-half 2025 activity report, table 3 and figure 2",
+    "source_url": "https://border.gov.md/files/2025-08/NI%20activitate%20IGPF%20pentru%20anul%202025%20%281%29.pdf",
+    "period": "2025-01-01 to 2025-06-30",
+    "coverage": "All Moldova border crossings; segment totals are broader than the modeled corridor",
+    "person_crossings_moldova_romania_segment": 4208573,
+    "person_crossings_moldova_ukraine_segment": 2880857,
+    "vehicle_crossings_all_moldova_borders": 2152932,
+    "used_as_solver_input": false,
+    "romanian_road_traffic_census": {
+      "source_url": "https://cestrin.ro/assets/pdf/Studii%20si%20cercetari/RECENS%C4%82M%C3%82NTUL%20GENERAL%20DE%20CIRCULA%C5%A2IE%20RUTIER%C4%82%20DIN%20ANUL%202022.pdf",
+      "year": 2022,
+      "measure": "annual average daily vehicle traffic by road section",
+      "survey_posts_nationwide": 3162,
+      "scope": "Romania only; no edge-level join to the corridor graph",
+      "used_as_solver_input": false
+    },
+    "moldova_customs_processing_report": {
+      "source_url": "https://customs.gov.md/ro/articles/in-atentia-transportatorilor-893-ro",
+      "published_date": "2022-07-08",
+      "reported_range_trucks_one_direction": [
+        100,
+        130
+      ],
+      "time_unit": "not specified in source",
+      "scope": "one crossing during reconstruction; not corridor-wide capacity",
+      "used_as_solver_input": false
+    },
+    "moldova_customs_four_crossing_traffic": {
+      "source_url": "https://customs.gov.md/api/media/01/03/2024/Preliminary_ESIA_Component_B_8.02.24.pdf",
+      "source_detail": "Table 2-2; Moldova Customs data reproduced in the preliminary project study",
+      "coverage": "Four Moldova border crossings; totals across the four sites, both directions, not corridor-wide origin-destination flows",
+      "measure": "annual vehicle crossings by vehicle type",
+      "crossing_count": 4,
+      "annual_totals": {
+        "2017": {
+          "cars": 1708161,
+          "trucks": 442542,
+          "buses": 64682
+        },
+        "2018": {
+          "cars": 1900821,
+          "trucks": 444235,
+          "buses": 70818
+        },
+        "2019": {
+          "cars": 2025156,
+          "trucks": 449952,
+          "buses": 76461
+        },
+        "2020": {
+          "cars": 718063,
+          "trucks": 412394,
+          "buses": 38386
+        },
+        "2021": {
+          "cars": 1218717,
+          "trucks": 430245,
+          "buses": 49495
+        },
+        "2022": {
+          "cars": 1848580,
+          "trucks": 578692,
+          "buses": 79906
+        }
+      },
+      "used_as_solver_input": false
+    },
+    "moldova_customs_weekly_traffic": {
+      "source_url": "https://customs.gov.md/ro/articles/serviciul-vamal-raporteaza-incasari-de-peste-8885-milioane-de-lei-in-perioada-30-martie-05-aprilie-2026-3574-ro",
+      "period": "2026-03-30 to 2026-04-05",
+      "measure": "vehicle crossings, both directions",
+      "all_moldova_customs_posts": 73652,
+      "two_most_used_posts_combined": 28817,
+      "coverage": "Nationwide total and combined count for two posts; not origin-destination flows or road capacity",
+      "used_as_solver_input": false
+    },
+    "moldova_customs_truck_throughput_example": {
+      "source_url": "https://customs.gov.md/api/media/29/01/2024/Preliminary_ESIA_Component_B_21.01.24.pdf",
+      "source_detail": "Preliminary project study, section 3.2.1",
+      "reported_maximum_trucks": 900,
+      "period_hours": 24,
+      "direction": "both directions combined",
+      "coverage": "Historical reported throughput at one crossing; not inspections per crew-hour or a staffing schedule",
+      "used_as_solver_input": false
+    },
+    "moldova_romania_border_truck_throughput_2026": {
+      "source_url": "https://customs.gov.md/ro/articles/4204-ro",
+      "published_date": "2026-11-07",
+      "period": "previous 24 hours as reported on 2026-11-07",
+      "processed_trucks": 2825,
+      "direction": "both directions combined",
+      "coverage": "All Moldova-Romania border customs posts, not individual graph candidates or inspections per crew-hour",
+      "used_as_solver_input": false
+    }
+  },
+  "public_source_catalog": {
+    "moldova_road_monitoring": {
+      "source_url": "https://harta.asd.md/",
+      "published_content": "Road traffic monitoring layer",
+      "coverage_limit": "No corridor edge values or matching period extracted",
+      "used_as_solver_input": false
+    },
+    "romania_road_links_gis": {
+      "source_url": "https://gis.cestrin.ro/inspire/rest/services/TN_Roads_Download/MapServer/5",
+      "published_content": "Romanian road-link geometry with identifiers, direction and length fields",
+      "coverage_limit": "Romania only; the listed layer fields do not include measured traffic or capacity, and no join to this OSM graph is verified",
+      "used_as_solver_input": false
+    },
+    "ukraine_road_counts": {
+      "source_url": "https://restoration.gov.ua/documents/zvit-pro-aktualnyj-stan-pasportyzacziyi-avtomobilnyh-dorig-zagalnogo-korystuvannya-derzhavnogo-znachennya-ta-shtuchnyh-sporud-na-nyh/",
+      "published_date": "2026-01-14",
+      "published_content": "Traffic-intensity report for four selected roads",
+      "coverage_limit": "Not a verified corridor-wide edge dataset",
+      "used_as_solver_input": false
+    },
+    "ukraine_m15_corridor_study": {
+      "source_url": "https://restoration.gov.ua/en/blog/upgrades-to-the-m-15-odesa-reni-highway-the-agency-for-restoration-begins-a-new-phase-of-preparations-for-the-infrastructure-project/",
+      "published_content": "Traffic and demand analysis completed for the Odesa-Reni corridor",
+      "coverage_limit": "Underlying origin-destination observations not provided on this page",
+      "used_as_solver_input": false
+    },
+    "ukraine_published_crossing_capacities": {
+      "source_url": "https://restoration.gov.ua/en/projects/border-crossing-points/",
+      "published_content": "Vehicle capacity and lane counts for nine listed Odesa-region crossings",
+      "published_vehicle_capacity_range": [
+        50,
+        3700
+      ],
+      "time_unit": "not stated on source page",
+      "coverage_limit": "Includes construction and repair sites; not road-edge or per-crew inspection rates",
+      "used_as_solver_input": false
+    },
+    "active_crossing_register": {
+      "source_url": "https://border.gov.md/index.php/ro/punctele-de-trecere",
+      "published_content": "Official active-crossing register and crossing types",
+      "coverage_limit": "No verified match to topology-derived candidates or origin-destination flows",
+      "used_as_solver_input": false
+    },
+    "aggregate_frontex_staffing": {
+      "source_url": "https://border.gov.md/files/2025-08/NI%20activitate%20IGPF%20pentru%20anul%202025%20%281%29.pdf",
+      "period": "first half of 2025 report",
+      "deployed_since_operational_year_start": 129,
+      "moldova_ukraine_segment": 92,
+      "moldova_romania_segment": 31,
+      "air_segment": 6,
+      "coverage_limit": "Frontex subset at segment level; no site shifts or available crew-hours",
+      "used_as_solver_input": false
+    },
+    "road_capacity_standard": {
+      "source_url": "https://www.asd.md/wp-content/uploads/2021/02/CP_D.02.10-2016-Recomandari_siguranta-rutiera.pdf",
+      "published_content": "Method for calculating road capacity from lane and road conditions",
+      "coverage_limit": "Normative method, not measured capacities for modeled edges",
+      "used_as_solver_input": false
+    },
+    "crossing_wait_change": {
+      "source_url": "https://transport.ec.europa.eu/ukraine/eu-ukraine-solidarity-lanes/behind-scenes-solidarity-lanes-speeding-border-controls_en",
+      "published_content": "Reported decline in lorry waiting time after border improvements",
+      "coverage_limit": "Not an isolated estimate of the model's checkpoint effect on flow",
+      "used_as_solver_input": false
+    },
+    "osm_join_lead": {
+      "source_url": "https://docs.tomtom.com/historical-traffic-volumes/documentation/map-content-portal/aadt",
+      "market_coverage_url": "https://docs.tomtom.com/historical-traffic-volumes/documentation/aadt/market-coverage",
+      "published_content": "Commercial road-traffic product documents an OSM Way ID join field and AADT values",
+      "coverage_limit": "Published 2024-2025 AADT market list excludes Romania, Moldova and Ukraine; no corridor data or verified graph join, and AADT is traffic, not capacity",
+      "used_as_solver_input": false
+    },
+    "detection_measurement_limit": {
+      "source_url": "https://sherloc.unodc.org/cld/en/bibliography/2020/global_study_on_firearms_trafficking_2020.html",
+      "published_content": "UNODC study analyzes firearm seizures and trafficking; seizure counts alone do not establish total illicit flow",
+      "coverage_limit": "No corridor detection probability or checkpoint effect",
+      "used_as_solver_input": false
+    }
+  },
+  "missing_real_inputs": [
+    "Road-edge capacity in the solver's flow units for all modeled countries",
+    "Observed origin-destination flows for the modeled corridor and period",
+    "Verified origin and destination terminals",
+    "Operational eligibility of candidate checkpoint sites",
+    "Checkpoint processing rate per crew-hour at topology-derived candidates",
+    "Observed flow reduction when a checkpoint is active",
+    "Detection probability for the modeled interception outcome",
+    "Measured staffing, shift schedules and available checkpoint-hours",
+    "A verified mapping from observations to eligible graph edges"
+  ],
+  "caveats": [
+    "Real topology; synthetic capacities and simulated flows.",
+    "Official crossing counts cover selected sites or broader borders and are not solver inputs.",
+    "Topology-derived sites are not real checkpoints.",
+    "Scaling test only; not a placement plan."
+  ]
+}

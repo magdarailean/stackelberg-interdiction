@@ -1,0 +1,25 @@
+{
+  "capacity_per_hour": {
+    "motorway": 28,
+    "trunk": 20,
+    "primary": 14
+  },
+  "seed": 42,
+  "candidates": 8,
+  "min_edges": 10000,
+  "max_edges": 200000,
+  "budgets": [
+    2,
+    4
+  ],
+  "terminal_capacity": [
+    60,
+    140
+  ],
+  "factor": 0.3,
+  "detection_probability": 0.6,
+  "processing_per_crew_hour": 50,
+  "grid_width": 12,
+  "train_days": 2,
+  "test_days": 3
+}
